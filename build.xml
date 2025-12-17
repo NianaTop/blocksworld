@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="blocksworld" default="run-all-demos" basedir=".">
+
+    <!--  Propriétés du projet  -->
+    <property name="app.name" value="blocksworld"/>
+    <property name="app.version" value="1.0"/>
+    <property name="app.fullname" value="${app.name}-${app.version}"/>
+    <property name="build.home" value="${basedir}/build"/>
+    <property name="dist.home" value="${basedir}/dist"/>
+    <property name="docs.home" value="${basedir}/docs"/>
+    <property name="src.home" value="${basedir}/src"/>
+    <property name="lib.home" value="${basedir}/lib"/>
+    <property name="javac.encoding" value="UTF-8"/>
+
+    <!--  Options de compilation  -->
+    <property name="compile.debug" value="true"/>
+    <property name="compile.deprecation" value="false"/>
+    <property name="compile.optimize" value="true"/>
+
+    <!--  Classpath de compilation  -->
+    <path id="compile.classpath">
+        <fileset dir="${lib.home}">
+            <include name="**/*.jar"/>
+        </fileset>
+        <pathelement path="${build.home}"/>
+    </path>
+
+    <!--  Cible All  -->
+    <target name="all" depends="clean,compile" description="Nettoie et recompile tout le projet"/>
+
+    <!--  Cible Clean  -->
+    <target name="clean" description="Supprime les répertoires build et dist">
+        <delete dir="${build.home}"/>
+        <delete dir="${dist.home}"/>
+    </target>
+
+    <!--  Cible Prepare  -->
+    <target name="prepare">
+        <mkdir dir="${build.home}"/>
+        <mkdir dir="${dist.home}"/>
+    </target>
+
+    <!--  Cible Compile  -->
+    <target name="compile" depends="prepare" description="Compile toutes les sources Java">
+        <javac srcdir="${src.home}" 
+               destdir="${build.home}" 
+               debug="${compile.debug}" 
+               deprecation="${compile.deprecation}" 
+               optimize="${compile.optimize}" 
+               encoding="${javac.encoding}" 
+               includeantruntime="false">
+            <classpath refid="compile.classpath"/>
+            <include name="modelling/**/*.java"/>
+            <include name="cp/**/*.java"/>
+            <include name="planning/**/*.java"/>
+            <include name="datamining/**/*.java"/>
+            <include name="blocksworld/**/*.java"/>
+        </javac>
+
+        <copy todir="${build.home}">
+            <fileset dir="${src.home}" excludes="**/*.java"/>
+        </copy>
+
+        <echo message=" Compilation terminée avec succès !"/>
+    </target>
+
+    <!--  CIBLES POUR CHAQUE DÉMONSTRATION BLOCKSWORLD  -->
+
+    <!-- TP01 - Démonstration de Représentation -->
+    <target name="run-tp01" depends="compile" description="Exécute la démo TP01 - Représentation">
+        <echo message=" Lancement de la démonstration TP01 - Représentation du monde des blocs"/>
+        <java classname="blocksworld.DemoTP01Representation" fork="true">
+            <classpath refid="compile.classpath"/>
+        </java>
+    </target>
+
+    <!-- TP02 - Démonstration de Planification -->
+    <target name="run-tp02" depends="compile" description="Exécute la démo TP02 - Planification">
+        <echo message=" Lancement de la démonstration TP02 - Planification"/>
+        <java classname="blocksworld.DemoTP02Planification" fork="true">
+            <classpath refid="compile.classpath"/>
+        </java>
+    </target>
+
+    <!-- TP03 - Démonstration CSP 1 -->
+    <target name="run-tp03" depends="compile" description="Exécute la démo TP03 - CSP 1">
+        <echo message=" Lancement de la démonstration TP03 - Résolution de Contraintes 1"/>
+        <java classname="blocksworld.DemoTP03CSP" fork="true">
+            <classpath refid="compile.classpath"/>
+        </java>
+    </target>
+
+    <!-- TP04 - Démonstration CSP 2 -->
+    <target name="run-tp04" depends="compile" description="Exécute la démo TP04 - CSP 2">
+        <echo message=" Lancement de la démonstration TP04 - Résolution de Contraintes 2"/>
+        <java classname="blocksworld.DemoTP04CSP" fork="true">
+            <classpath refid="compile.classpath"/>
+        </java>
+    </target>
+
+    <!-- TP05 - Démonstration Data Mining -->
+    <target name="run-tp05" depends="compile" description="Exécute la démo TP05 - Data Mining">
+        <echo message=" Lancement de la démonstration TP05 - Extraction de Connaissances"/>
+        <java classname="blocksworld.DemoTP05Datamining" fork="true">
+            <classpath refid="compile.classpath"/>
+        </java>
+    </target>
+
+    <!-- Cible pour exécuter toutes les démonstrations en séquence -->
+    <target name="run-all-demos" depends="compile" description="Exécute toutes les démonstrations en séquence">
+        <echo message=" LANCEMENT DE TOUTES LES DÉMONSTRATIONS BLOCKSWORLD"/>
+        <echo message="======================================================="/>
+        
+        <echo message=" DÉMO 1/5 : TP01 - Représentation"/>
+        <antcall target="run-tp01"/>
+        
+        <echo message=" DÉMO 2/5 : TP02 - Planification"/>
+        <antcall target="run-tp02"/>
+        
+        <echo message=" DÉMO 3/5 : TP03 - CSP 1"/>
+        <antcall target="run-tp03"/>
+        
+        <echo message=" DÉMO 4/5 : TP04 - CSP 2"/>
+        <antcall target="run-tp04"/>
+        
+        <echo message=" DÉMO 5/5 : TP05 - Data Mining"/>
+        <antcall target="run-tp05"/>
+        
+        <echo message=" Toutes les démonstrations ont été exécutées !"/>
+    </target>
+
+    <!-- Cible pour exécuter une démo spécifique avec paramètres -->
+    <target name="run-demo" depends="compile" description="Exécute une démonstration spécifique">
+        <input message="Quelle démonstration voulez-vous exécuter ?" 
+               addproperty="demo.choice"
+               validargs="TP01,TP02,TP03,TP04,TP05,ALL"/>
+        
+        <condition property="run.tp01">
+            <equals arg1="${demo.choice}" arg2="TP01"/>
+        </condition>
+        <condition property="run.tp02">
+            <equals arg1="${demo.choice}" arg2="TP02"/>
+        </condition>
+        <condition property="run.tp03">
+            <equals arg1="${demo.choice}" arg2="TP03"/>
+        </condition>
+        <condition property="run.tp04">
+            <equals arg1="${demo.choice}" arg2="TP04"/>
+        </condition>
+        <condition property="run.tp05">
+            <equals arg1="${demo.choice}" arg2="TP05"/>
+        </condition>
+        <condition property="run.all">
+            <equals arg1="${demo.choice}" arg2="ALL"/>
+        </condition>
+        
+        <antcall target="run-tp01"/>
+        <antcall target="run-tp02"/>
+        <antcall target="run-tp03"/>
+        <antcall target="run-tp04"/>
+        <antcall target="run-tp05"/>
+        <antcall target="run-all-demos"/>
+    </target>
+
+    <!--  Cibles utilitaires  -->
+
+    <target name="dist" depends="clean,compile,javadoc" description="Crée la distribution binaire">
+        <copy todir="${dist.home}/lib">
+            <fileset dir="${lib.home}"/>
+        </copy>
+        
+        <jar jarfile="${dist.home}/${app.fullname}.jar" basedir="${build.home}">
+            <manifest>
+                <attribute name="Main-Class" value="blocksworld.DemoTP05Datamining"/>
+                <attribute name="Class-Path" 
+                          value="lib/blocksworld.jar lib/bwgenerator.jar lib/tests.jar ."/>
+            </manifest>
+        </jar>
+
+        <echo message=" Distribution créée dans ${dist.home}"/>
+    </target>
+
+    <!--  Cibles Javadoc  -->
+
+    <!-- Javadoc pour tout le projet -->
+    <target name="javadoc" depends="compile" description="Génère la documentation Javadoc complète">
+        <echo message=" Génération de la documentation Javadoc..."/>
+        
+        <mkdir dir="${dist.home}/docs/api"/>
+        <javadoc destdir="${dist.home}/docs/api" 
+                 author="true" 
+                 version="true" 
+                 use="true" 
+                 windowtitle="BlocksWorld API Documentation"
+                 doctitle="BlocksWorld Project Documentation"
+                 bottom="Copyright © 2024 BlocksWorld Team">
+            
+            <packageset dir="${src.home}">
+                <include name="modelling/**"/>
+                <include name="cp/**"/>
+                <include name="planning/**"/>
+                <include name="datamining/**"/>
+                <include name="blocksworld/**"/>
+            </packageset>
+            
+            <classpath refid="compile.classpath"/>
+            
+            <link href="https://docs.oracle.com/javase/8/docs/api/"/>
+        </javadoc>
+        
+        <echo message=" Documentation Javadoc générée dans ${dist.home}/docs/api"/>
+        <echo message=" Ouvrez ${dist.home}/docs/api/index.html dans votre navigateur"/>
+    </target>
+
+    <!-- Javadoc par package -->
+    <target name="javadoc-modelling" depends="compile" description="Javadoc pour le package modelling">
+        <mkdir dir="${dist.home}/docs/api/modelling"/>
+        <javadoc destdir="${dist.home}/docs/api/modelling" 
+                 packagenames="modelling"
+                 windowtitle="Modelling Package Documentation">
+            <sourcepath path="${src.home}"/>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc modelling dans ${dist.home}/docs/api/modelling"/>
+    </target>
+
+    <target name="javadoc-cp" depends="compile" description="Javadoc pour le package cp">
+        <mkdir dir="${dist.home}/docs/api/cp"/>
+        <javadoc destdir="${dist.home}/docs/api/cp" 
+                 packagenames="cp"
+                 windowtitle="Constraint Programming Documentation">
+            <sourcepath path="${src.home}"/>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc CP dans ${dist.home}/docs/api/cp"/>
+    </target>
+
+    <target name="javadoc-planning" depends="compile" description="Javadoc pour le package planning">
+        <mkdir dir="${dist.home}/docs/api/planning"/>
+        <javadoc destdir="${dist.home}/docs/api/planning" 
+                 packagenames="planning"
+                 windowtitle="Planning Package Documentation">
+            <sourcepath path="${src.home}"/>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc planning dans ${dist.home}/docs/api/planning"/>
+    </target>
+
+    <target name="javadoc-datamining" depends="compile" description="Javadoc pour le package datamining">
+        <mkdir dir="${dist.home}/docs/api/datamining"/>
+        <javadoc destdir="${dist.home}/docs/api/datamining" 
+                 packagenames="datamining"
+                 windowtitle="Data Mining Package Documentation">
+            <sourcepath path="${src.home}"/>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc datamining dans ${dist.home}/docs/api/datamining"/>
+    </target>
+
+    <target name="javadoc-blocksworld" depends="compile" description="Javadoc pour le package blocksworld">
+        <mkdir dir="${dist.home}/docs/api/blocksworld"/>
+        <javadoc destdir="${dist.home}/docs/api/blocksworld" 
+                 packagenames="blocksworld"
+                 windowtitle="BlocksWorld Application Documentation">
+            <sourcepath path="${src.home}"/>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc blocksworld dans ${dist.home}/docs/api/blocksworld"/>
+    </target>
+
+    <!-- Javadoc pour toutes les démonstrations -->
+    <target name="javadoc-demos" depends="compile" description="Javadoc spécifique aux démonstrations">
+        <mkdir dir="${dist.home}/docs/api/demos"/>
+        <javadoc destdir="${dist.home}/docs/api/demos" 
+                 windowtitle="BlocksWorld Demos Documentation">
+            <fileset dir="${src.home}/blocksworld">
+                <include name="DemoTP*.java"/>
+                <include name="*Visualization.java"/>
+            </fileset>
+            <classpath refid="compile.classpath"/>
+        </javadoc>
+        <echo message=" Javadoc des démos dans ${dist.home}/docs/api/demos"/>
+    </target>
+
+    <!-- Ouvre la Javadoc dans le navigateur par défaut -->
+    <target name="open-javadoc" depends="javadoc" description="Ouvre la Javadoc dans le navigateur">
+        <echo message=" Ouverture de la Javadoc dans le navigateur..."/>
+        <exec executable="open" os="Mac OS X">
+            <arg value="${dist.home}/docs/api/index.html"/>
+        </exec>
+        <exec executable="xdg-open" os="Linux">
+            <arg value="${dist.home}/docs/api/index.html"/>
+        </exec>
+        <exec executable="cmd" os="Windows">
+            <arg value="/c"/>
+            <arg value="start"/>
+            <arg value="${dist.home}/docs/api/index.html"/>
+        </exec>
+    </target>
+
+    <!-- Nettoie la Javadoc -->
+    <target name="clean-javadoc" description="Nettoie la documentation Javadoc">
+        <delete dir="${dist.home}/docs/api"/>
+        <echo message=" Documentation Javadoc nettoyée"/>
+    </target>
+
+    <!-- Cible Help  -->
+    <target name="help" description="Affiche l'aide sur les cibles disponibles">
+        <echo message=" CIBLES SPÉCIFIQUES BLOCKSWORLD"/>
+        <echo message="  run-tp01        - TP01: Représentation du monde des blocs"/>
+        <echo message="  run-tp02        - TP02: Planification et recherche de plans"/>
+        <echo message="  run-tp03        - TP03: Résolution de contraintes (CSP) - Partie 1"/>
+        <echo message="  run-tp04        - TP04: Résolution de contraintes (CSP) - Partie 2"/>
+        <echo message="  run-tp05        - TP05: Extraction de connaissances (Data Mining)"/>
+        <echo message="  run-all-demos   - Exécute toutes les démos en séquence"/>
+        <echo message="  run-demo        - Menu interactif pour choisir une démo"/>
+        <echo message=""/>
+        <echo message=" CIBLES JAVADOC"/>
+        <echo message="  javadoc              - Génère la Javadoc complète"/>
+        <echo message="  javadoc-modelling    - Javadoc pour modelling"/>
+        <echo message="  javadoc-cp           - Javadoc pour constraint programming"/>
+        <echo message="  javadoc-planning     - Javadoc pour planning"/>
+        <echo message="  javadoc-datamining   - Javadoc pour datamining"/>
+        <echo message="  javadoc-blocksworld  - Javadoc pour blocksworld"/>
+        <echo message="  javadoc-demos        - Javadoc spécifique aux démonstrations"/>
+        <echo message="  open-javadoc         - Ouvre la Javadoc dans le navigateur"/>
+        <echo message="  clean-javadoc        - Nettoie la documentation"/>
+        <echo message=""/>
+        <echo message=" CIBLES GÉNÉRIQUES"/>
+        <echo message="  all             - Nettoie et compile tout le projet"/>
+        <echo message="  clean           - Nettoie les répertoires build et dist"/>
+        <echo message="  compile         - Compile les sources Java"/>
+        <echo message="  dist            - Crée la distribution complète"/>
+        <echo message="  help            - Affiche cette aide"/>
+    </target>
+
+</project>
